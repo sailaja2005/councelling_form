@@ -1,0 +1,263 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppRole {
+  admin
+  counselor
+  mentor
+  student
+}
+
+model Credentials {
+  id                String   @id @default(cuid())
+  gmail             String   @unique
+  password          String
+  role              AppRole
+  password_changed  Boolean  @default(false)
+  original_password String?
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  @@map("credentials")
+}
+
+model Students {
+  id            String   @id @default(cuid())
+  name          String
+  roll_number   String   @unique
+  age           Int?
+  gender        String?
+  address       String?
+  education     String?
+  student_mobile String?
+  student_email String?
+  academic_year String?
+  mentor_name   String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  @@map("students")
+}
+
+model Mentors {
+  id           String   @id @default(cuid())
+  name         String
+  employee_id  String?  @unique
+  department   String?
+  gmail        String?  @unique
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@map("mentors")
+}
+
+model Counselors {
+  id          String   @id @default(cuid())
+  name        String
+  employee_id String?  @unique
+  department  String?
+  gmail       String?  @unique
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("counselors")
+}
+
+model CounselingAssessments {
+  id                    String   @id @default(cuid())
+  student_name          String
+  roll_number           String
+  age                   Int?
+  gender                String?
+  address               String?
+  education             String?
+  student_mobile        String?
+  student_email         String?
+  academic_year         String?
+  mentor_name           String?
+  
+  // Family Information
+  father_name           String?
+  father_occupation     String?
+  father_mobile         String?
+  mother_name           String?
+  mother_occupation     String?
+  mother_mobile         String?
+  guardian_name         String?
+  guardian_occupation   String?
+  guardian_mobile       String?
+  father_email          String?
+  mother_email          String?
+  guardian_email        String?
+  socio_economic_status String?
+  annual_income         String?
+  family_history        String?
+  leadership_pattern    String?
+  role_of_function      Json?
+  communication         String?
+  
+  // General Behavior
+  eating_habit                    String?
+  sleeping_habit                  String?
+  cleanliness_habit               String?
+  dress_sense                     String?
+  approach_towards_faculty        String?
+  consciousness_of_surroundings   String?
+  in_touch_with_surroundings      String?
+  approach_of_student             String?
+  responsiveness_of_student       String?
+  mannerism                       String?
+  
+  // Speech
+  form_of_utterances    String?
+  spontaneous           String?
+  speech_mannerism      String?
+  tone                  String?
+  speech                String?
+  reaction_time         String?
+  relevance_and_coherence String?
+  prosody               String?
+  
+  // Thought
+  flight_of_ideas       String?
+  retardation_of_thinking String?
+  circumstantial        String?
+  preservation          String?
+  thought_blocks        String?
+  obsession             String?
+  hallucinations        String?
+  delusions             String?
+  sin_and_guilt         String?
+  
+  // Feelings and emotions
+  range                 String?
+  intensity_of_expression String?
+  reactivity            String?
+  mood                  String?
+  diurnal_variations    String?
+  congruity_with        String?
+  appropriateness       String?
+  liability             String?
+  
+  // Cognitive
+  level_of_awareness    String?
+  insight               String?
+  orientation           String?
+  memory                String?
+  intelligence          String?
+  judgement             String?
+  abstraction           String?
+  
+  // Counselor's remarks and approval
+  counselor_remarks     String?
+  approved              Boolean  @default(false)
+  status                String   @default("pending")
+  submission_date       DateTime @default(now())
+  
+  // Test completion tracking
+  test_completed        Boolean  @default(false)
+  test_completion_date  DateTime?
+  personality_scores    Json?
+  personality_analysis  Json?
+  
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  @@unique([student_name, roll_number])
+  @@map("counseling_assessments")
+}
+
+model PersonalityQuestions {
+  id                String   @id @default(cuid())
+  question_text     String
+  trait_category    String
+  question_order    Int
+  is_reverse_scored Boolean  @default(false)
+  created_at        DateTime @default(now())
+
+  @@map("personality_questions")
+}
+
+model PersonalityResponses {
+  id              String   @id @default(cuid())
+  test_session_id String
+  question_id     String
+  response_value  Int
+  created_at      DateTime @default(now())
+
+  @@map("personality_responses")
+}
+
+model PersonalityResults {
+  id                      String   @id @default(cuid())
+  test_session_id         String   @unique
+  student_id              String?
+  name                    String
+  roll_no                 String
+  openness_score          Float
+  conscientiousness_score Float
+  extraversion_score      Float
+  agreeableness_score     Float
+  neuroticism_score       Float
+  analysis_text           Json
+  detailed_analysis       Json
+  completed_at            DateTime @default(now())
+  created_at              DateTime @default(now())
+
+  @@map("personality_results")
+}
+
+model AdminPortalData {
+  id                    String   @id @default(cuid())
+  name                  String
+  roll_no               String   @unique
+  test_status           String   @default("Pending")
+  test_completion_date  DateTime?
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  @@map("admin_portal_data")
+}
+
+model MentorPortalData {
+  id                    String   @id @default(cuid())
+  name                  String
+  roll_no               String   @unique
+  test_status           String   @default("Pending")
+  test_completion_date  DateTime?
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  @@map("mentor_portal_data")
+}
+
+model ValidEmails {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  role       AppRole
+  created_at DateTime @default(now())
+
+  @@map("valid_emails")
+}
+
+model UploadLogs {
+  id          String   @id @default(cuid())
+  file_name   String
+  file_type   String
+  upload_date DateTime @default(now())
+  records_count Int
+  status      String
+  error_message String?
+
+  @@map("upload_logs")
+}
